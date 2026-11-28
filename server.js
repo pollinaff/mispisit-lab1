@@ -2,15 +2,17 @@ const express = require("express");
 const path = require("path");
 const appointmentsRouter = require("./routes/appointments");
 const notificationsRouter = require("./routes/notifications");
-const { initSchema } = require("./db/init");
+const doctorsRouter = require("./routes/doctors");
+const scheduleRouter = require("./routes/schedule");
+const { applyMigrations } = require("./db/migrate");
 
 const app = express();
 const PORT = process.env.PORT || 8080;
 
 const PROJECT_NAME = "Электронная система записи к врачу";
 const PROJECT_DESCRIPTION =
-  "Система онлайн-записи пациентов на приём к врачам городской поликлиники";
-const VERSION = "0.0.5";
+  "Рабочее место регистратуры городской поликлиники: запись на приём, врачи и расписание";
+const VERSION = "0.0.6";
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -44,6 +46,8 @@ app.get("/access-denied", (_req, res) => {
 
 app.use("/appointments", appointmentsRouter);
 app.use("/notifications", notificationsRouter);
+app.use("/doctors", doctorsRouter);
+app.use("/schedule", scheduleRouter);
 
 app.use((err, _req, res, _next) => {
   console.error(err);
@@ -51,7 +55,7 @@ app.use((err, _req, res, _next) => {
 });
 
 async function start() {
-  await initSchema();
+  await applyMigrations();
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`${PROJECT_NAME} v${VERSION} on http://0.0.0.0:${PORT}`);
   });
