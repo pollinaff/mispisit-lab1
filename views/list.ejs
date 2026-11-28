@@ -1,0 +1,73 @@
+<%- include('../partials/header') %>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Врачи</h1>
+    <a class="btn btn-outline-secondary btn-sm" href="/doctors/export.csv">Скачать CSV</a>
+  </div>
+  <p class="text-secondary">Справочник регистратуры. Запись на приём можно выбрать из этого списка. Файл CSV не удаляет уже заведённых врачей: строка с тем же ФИО обновляет специальность и кабинет.</p>
+  <% if (notice) { %><div class="alert alert-success"><%= notice %></div><% } %>
+  <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <% if (items.length === 0) { %>
+        <p class="mb-0">Справочник пуст. Добавьте врача формой ниже или загрузите CSV.</p>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>ФИО</th><th>Специальность</th><th>Кабинет</th></tr>
+            </thead>
+            <tbody>
+              <% items.forEach(function(item) { %>
+                <tr>
+                  <td><%= item.fullName %></td>
+                  <td><%= item.specialty %></td>
+                  <td><%= item.room %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h2 class="h5">Новый врач</h2>
+          <form method="post" action="/doctors" class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="fullName">ФИО</label>
+              <input class="form-control" id="fullName" name="fullName" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="specialty">Специальность</label>
+              <input class="form-control" id="specialty" name="specialty" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="room">Кабинет</label>
+              <input class="form-control" id="room" name="room" />
+            </div>
+            <div class="col-12">
+              <button class="btn btn-clinic" type="submit">Сохранить</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h2 class="h5">Загрузить CSV</h2>
+          <p class="text-secondary">Колонки: <code>full_name,specialty,room</code>. Запятые внутри ФИО не используйте.</p>
+          <form method="post" action="/doctors/import" enctype="multipart/form-data" class="d-flex flex-wrap gap-2">
+            <input class="form-control" type="file" name="file" accept=".csv,text/csv" required />
+            <button class="btn btn-outline-secondary" type="submit">Загрузить</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+<%- include('../partials/footer') %>
