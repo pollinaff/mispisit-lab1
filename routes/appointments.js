@@ -1,6 +1,8 @@
 const express = require("express");
 const appointments = require("../actions/appointments");
 const events = require("../actions/events");
+const doctors = require("../actions/doctors");
+const { toCsv } = require("../actions/csv");
 
 const router = express.Router();
 
@@ -16,18 +18,50 @@ router.get("/", async (_req, res, next) => {
   }
 });
 
-router.get("/new", (_req, res) => {
-  res.render("appointments/new", {
-    title: "Новая запись на приём",
-    form: {
-      patientName: "",
-      doctorName: "",
-      specialty: "",
-      date: "",
-      time: "",
-    },
-    error: null,
-  });
+router.get("/export.csv", async (_req, res, next) => {
+  try {
+    const items = await appointments.readAll();
+    const body = toCsv(
+      ["id", "patient_name", "doctor_name", "specialty", "date", "time", "status", "comment"],
+      items.map((item) => [
+        item.id,
+        item.patientName,
+        item.doctorName,
+        item.specialty,
+        item.date,
+        item.time,
+        item.status,
+        item.comment,
+      ])
+    );
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", "attachment; filename=appointments.csv");
+    res.send(body);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/new", async (_req, res, next) => {
+  try {
+    const doctorList = await doctors.readAll();
+    res.render("appointments/new", {
+      title: "Новая запись на приём",
+      doctors: doctorList,
+      form: {
+        patientName: "",
+        doctorName: "",
+        specialty: "",
+        date: "",
+        time: "",
+        comment: "",
+        doctorId: "",
+      },
+      error: null,
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 router.post("/new", async (req, res, next) => {
@@ -38,9 +72,20 @@ router.post("/new", async (req, res, next) => {
       specialty: req.body.specialty || "",
       date: req.body.date || "",
       time: req.body.time || "",
+      comment: req.body.comment || "",
+      doctorId: req.body.doctorId || "",
     };
 
+    if (form.doctorId) {
+      const doctor = await doctors.getById(form.doctorId);
+      if (doctor) {
+        form.doctorName = doctor.fullName;
+        form.specialty = doctor.specialty;
+      }
+    }
+
     const missing = Object.entries(form)
+      .filter(([key]) => key !== "comment" && key !== "doctorId")
       .filter(([, value]) => !String(value).trim())
       .map(([key]) => key);
 
