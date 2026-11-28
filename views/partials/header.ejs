@@ -26,6 +26,12 @@
             <a class="nav-link <%= currentPath === '/appointments/new' ? 'active' : '' %>" href="/appointments/new">Новая запись</a>
           </li>
           <li class="nav-item">
+            <a class="nav-link <%= currentPath.indexOf('/doctors') === 0 ? 'active' : '' %>" href="/doctors">Врачи</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link <%= currentPath.indexOf('/schedule') === 0 ? 'active' : '' %>" href="/schedule">Расписание</a>
+          </li>
+          <li class="nav-item">
             <a class="nav-link <%= currentPath === '/notifications' ? 'active' : '' %>" href="/notifications">Уведомления</a>
           </li>
           <li class="nav-item">
