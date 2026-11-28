@@ -29,13 +29,14 @@ function mapRow(row) {
     time: formatTime(row.appointment_time),
     status: row.status,
     ownerRole: row.owner_role,
+    comment: row.comment || "без комментария",
   };
 }
 
 async function readAll() {
   const result = await pool.query(
     `SELECT id, patient_name, doctor_name, specialty,
-            appointment_date, appointment_time, status, owner_role
+            appointment_date, appointment_time, status, owner_role, comment
      FROM appointments
      ORDER BY id`
   );
@@ -45,7 +46,7 @@ async function readAll() {
 async function getById(id) {
   const result = await pool.query(
     `SELECT id, patient_name, doctor_name, specialty,
-            appointment_date, appointment_time, status, owner_role
+            appointment_date, appointment_time, status, owner_role, comment
      FROM appointments
      WHERE id = $1`,
     [Number(id)]
@@ -57,16 +58,17 @@ async function getById(id) {
 async function create(payload) {
   const result = await pool.query(
     `INSERT INTO appointments
-      (patient_name, doctor_name, specialty, appointment_date, appointment_time, status, owner_role)
-     VALUES ($1, $2, $3, $4, $5, 'подтверждена', 'patient')
+      (patient_name, doctor_name, specialty, appointment_date, appointment_time, status, owner_role, comment)
+     VALUES ($1, $2, $3, $4, $5, 'подтверждена', 'patient', $6)
      RETURNING id, patient_name, doctor_name, specialty,
-               appointment_date, appointment_time, status, owner_role`,
+               appointment_date, appointment_time, status, owner_role, comment`,
     [
       payload.patientName.trim(),
       payload.doctorName.trim(),
       payload.specialty.trim(),
       payload.date,
       payload.time,
+      (payload.comment || "").trim() || "без комментария",
     ]
   );
   return mapRow(result.rows[0]);
