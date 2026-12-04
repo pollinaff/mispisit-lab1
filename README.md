@@ -42,7 +42,7 @@
 
 Ветка: lab7
 
-Pull Request: https://github.com/pollinaff/mispisit-lab1/pull/7
+Pull Request: https://github.com/pollinaff/mispisit-lab1/pull/6
 
 Образ: pollinaff00/mispisit-lab1:0.0.7
 
