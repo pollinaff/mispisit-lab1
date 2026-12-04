@@ -9,10 +9,21 @@
 
   <div class="card border-0 shadow-sm">
     <div class="card-body p-4">
+      <form method="get" action="/appointments" class="row g-2 mb-4">
+        <div class="col-md-3">
+          <input class="form-control" type="date" name="date" value="<%= filters.date %>" />
+        </div>
+        <div class="col-md-5">
+          <input class="form-control" name="q" value="<%= filters.q %>" />
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+          <button class="btn btn-outline-secondary" type="submit">Показать</button>
+          <a class="btn btn-outline-secondary" href="/appointments">Сбросить</a>
+        </div>
+      </form>
       <% if (items.length === 0) { %>
         <div class="empty-state text-center py-5 px-3">
-          <h2 class="h5 mb-2">Записей пока нет</h2>
-          <p class="text-secondary mb-4">Список пуст, но система готова к работе. Создайте первую запись на приём к врачу.</p>
+          <h2 class="h5 mb-4">Записей пока нет</h2>
           <a class="btn btn-clinic" href="/appointments/new">Создать первую запись</a>
         </div>
       <% } else { %>

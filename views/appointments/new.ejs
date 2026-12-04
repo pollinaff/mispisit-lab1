@@ -2,8 +2,16 @@
   <h1 class="h3 mb-3">Новая запись на приём</h1>
   <div class="card border-0 shadow-sm">
     <div class="card-body p-4">
-      <p class="text-secondary">Заполните обязательные поля. Комментарий можно оставить пустым: у записи будет значение «без комментария».</p>
       <form method="post" action="/appointments/new" class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="patientId">Пациент из картотеки</label>
+          <select class="form-select" id="patientId" name="patientId">
+            <option value="">Ввести ФИО вручную</option>
+            <% patients.forEach(function(patient) { %>
+              <option value="<%= patient.id %>" data-name="<%= patient.fullName %>" <%= String(form.patientId) === String(patient.id) ? 'selected' : '' %>><%= patient.fullName %><%= patient.phone ? ', ' + patient.phone : '' %></option>
+            <% }) %>
+          </select>
+        </div>
         <div class="col-md-6">
           <label class="form-label" for="patientName">ФИО пациента</label>
           <input class="form-control" id="patientName" name="patientName" value="<%= form.patientName %>" required />
@@ -19,11 +27,11 @@
         </div>
         <div class="col-md-6">
           <label class="form-label" for="doctorName">ФИО врача</label>
-          <input class="form-control" id="doctorName" name="doctorName" value="<%= form.doctorName %>" placeholder="Например: Петров И.В." required />
+          <input class="form-control" id="doctorName" name="doctorName" value="<%= form.doctorName %>" required />
         </div>
         <div class="col-md-6">
           <label class="form-label" for="specialty">Специальность</label>
-          <input class="form-control" id="specialty" name="specialty" value="<%= form.specialty %>" placeholder="Терапевт" required />
+          <input class="form-control" id="specialty" name="specialty" value="<%= form.specialty %>" required />
         </div>
         <div class="col-md-3">
           <label class="form-label" for="date">Дата</label>
@@ -35,7 +43,7 @@
         </div>
         <div class="col-12">
           <label class="form-label" for="comment">Комментарий регистратора</label>
-          <input class="form-control" id="comment" name="comment" value="<%= form.comment %>" placeholder="без комментария" />
+          <input class="form-control" id="comment" name="comment" value="<%= form.comment %>" />
         </div>
         <div class="col-12 d-flex flex-wrap gap-2 pt-2">
           <button class="btn btn-clinic" type="submit">Сохранить запись</button>
@@ -45,6 +53,11 @@
     </div>
   </div>
   <script>
+    document.getElementById("patientId").addEventListener("change", function () {
+      var option = this.options[this.selectedIndex];
+      if (!option.value) return;
+      document.getElementById("patientName").value = option.getAttribute("data-name") || "";
+    });
     document.getElementById("doctorId").addEventListener("change", function () {
       var option = this.options[this.selectedIndex];
       if (!option.value) return;

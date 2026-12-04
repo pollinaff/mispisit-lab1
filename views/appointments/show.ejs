@@ -17,6 +17,11 @@
         <dd class="col-sm-8"><%= item.comment %></dd>
       </dl>
       <div class="d-flex flex-wrap gap-2 mt-4">
+        <% if (item.status !== 'отменена') { %>
+          <form method="post" action="/appointments/<%= item.id %>/cancel">
+            <button class="btn btn-outline-danger" type="submit">Отменить запись</button>
+          </form>
+        <% } %>
         <a class="btn btn-clinic" href="/appointments">К списку</a>
         <a class="btn btn-outline-secondary" href="/appointments/new">Ещё одна запись</a>
       </div>
