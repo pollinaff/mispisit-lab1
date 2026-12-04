@@ -3,7 +3,6 @@
     <h1 class="h3 mb-0">Врачи</h1>
     <a class="btn btn-outline-secondary btn-sm" href="/doctors/export.csv">Скачать CSV</a>
   </div>
-  <p class="text-secondary">Справочник регистратуры. Запись на приём можно выбрать из этого списка. Файл CSV не удаляет уже заведённых врачей: строка с тем же ФИО обновляет специальность и кабинет.</p>
   <% if (notice) { %><div class="alert alert-success"><%= notice %></div><% } %>
   <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
 
@@ -61,7 +60,6 @@
       <div class="card border-0 shadow-sm">
         <div class="card-body p-4">
           <h2 class="h5">Загрузить CSV</h2>
-          <p class="text-secondary">Колонки: <code>full_name,specialty,room</code>. Запятые внутри ФИО не используйте.</p>
           <form method="post" action="/doctors/import" enctype="multipart/form-data" class="d-flex flex-wrap gap-2">
             <input class="form-control" type="file" name="file" accept=".csv,text/csv" required />
             <button class="btn btn-outline-secondary" type="submit">Загрузить</button>
