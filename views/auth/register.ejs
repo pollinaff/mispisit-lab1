@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+  <div class="row justify-content-center">
+    <div class="col-md-7">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h1 class="h4 mb-3">Регистрация пациента</h1>
+          <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+          <form method="post" action="/register" class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="fullName">ФИО</label>
+              <input class="form-control" id="fullName" name="fullName" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="phone">Телефон</label>
+              <input class="form-control" id="phone" name="phone" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="birthDate">Дата рождения</label>
+              <input class="form-control" id="birthDate" type="date" name="birthDate" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="login">Логин</label>
+              <input class="form-control" id="login" name="login" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="password">Пароль</label>
+              <input class="form-control" id="password" name="password" type="password" required />
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="consent" name="consent" value="yes" required />
+                <label class="form-check-label" for="consent">Даю отдельное согласие на обработку фамилии, телефона и даты рождения для записи к врачу. Текст — на странице <a href="/privacy">политики обработки данных</a>.</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <button class="btn btn-clinic" type="submit">Создать кабинет</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+<%- include('../partials/footer') %>

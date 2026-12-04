@@ -1,0 +1,35 @@
+<%- include('partials/header') %>
+  <h1 class="h3 mb-4">Помощь</h1>
+  <div class="row g-4">
+    <% if (!user || user.role === 'patient') { %>
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h2 class="h5">Запись на приём</h2>
+          <ol class="mb-0">
+            <li>Зарегистрируйтесь и подтвердите согласие на обработку данных.</li>
+            <li>Откройте «Записаться», выберите врача и дату.</li>
+            <li>Нажмите «Показать время» и выберите свободное окно.</li>
+            <li>Свою запись можно отменить в разделе «Мои записи».</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <% } %>
+    <% if (!user || user.role === 'registrar') { %>
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h2 class="h5">Регистратура</h2>
+          <ol class="mb-0">
+            <li>Создайте запись в разделе «Новая запись».</li>
+            <li>Все визиты собраны в «Списке записей».</li>
+            <li>Расписание дня открывается в разделе «Приём на день».</li>
+            <li>Пациенты, врачи и часы приёма ведутся в одноимённых разделах.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <% } %>
+  </div>
+<%- include('partials/footer') %>

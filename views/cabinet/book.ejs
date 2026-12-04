@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+  <h1 class="h3 mb-3">Запись к врачу</h1>
+  <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <form method="get" action="/cabinet/book" class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="doctorId">Врач</label>
+          <select class="form-select" id="doctorId" name="doctorId" required>
+            <option value="">Выберите</option>
+            <% doctors.forEach(function(doctor) { %>
+              <option value="<%= doctor.id %>" <%= String(doctorId) === String(doctor.id) ? 'selected' : '' %>><%= doctor.fullName %> — <%= doctor.specialty %>, каб. <%= doctor.room %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="date">Дата</label>
+          <input class="form-control" id="date" type="date" name="date" value="<%= date %>" required />
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button class="btn btn-outline-secondary w-100" type="submit">Показать время</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <% if (offer) { %>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h2 class="h5"><%= offer.doctor.fullName %></h2>
+        <% if (offer.free.length === 0) { %>
+          <p class="mb-0">На эту дату свободного времени нет.</p>
+        <% } else { %>
+          <form method="post" action="/cabinet/book" class="d-flex flex-wrap gap-2">
+            <input type="hidden" name="doctorId" value="<%= offer.doctor.id %>" />
+            <input type="hidden" name="date" value="<%= date %>" />
+            <% offer.free.forEach(function(time) { %>
+              <button class="btn btn-outline-success" name="time" value="<%= time %>" type="submit"><%= time %></button>
+            <% }) %>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+<%- include('../partials/footer') %>
