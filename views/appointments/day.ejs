@@ -1,0 +1,38 @@
+<%- include('../partials/header') %>
+  <h1 class="h3 mb-3">Приём на день</h1>
+  <form method="get" action="/appointments/day" class="row g-2 mb-4">
+    <div class="col-md-3">
+      <input class="form-control" type="date" name="date" value="<%= date %>" />
+    </div>
+    <div class="col-md-3">
+      <button class="btn btn-outline-secondary" type="submit">Открыть день</button>
+    </div>
+  </form>
+  <% if (doctorsOnDay.length === 0) { %>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">На эту дату нет ни расписания, ни записей.</div>
+    </div>
+  <% } %>
+  <% doctorsOnDay.forEach(function(doctor) { %>
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body p-4">
+        <h2 class="h5"><%= doctor.doctorName %></h2>
+        <p class="mb-2"><%= doctor.specialty %><%= doctor.room ? ', каб. ' + doctor.room : '' %></p>
+        <p class="mb-2">Часы приёма:
+          <% if (doctor.slots.length === 0) { %>в шаблоне на этот день нет<% } else { %>
+            <% doctor.slots.forEach(function(slot) { %><span class="badge text-bg-light border me-1"><%= slot.timeFrom %>–<%= slot.timeTo %></span><% }) %>
+          <% } %>
+        </p>
+        <% if (doctor.visits.length === 0) { %>
+          <p class="mb-0">Записей нет.</p>
+        <% } else { %>
+          <ul class="mb-0">
+            <% doctor.visits.forEach(function(visit) { %>
+              <li><a href="/appointments/<%= visit.id %>"><%= visit.time %></a> — <%= visit.patientName %>, <%= visit.status %></li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </div>
+    </div>
+  <% }) %>
+<%- include('../partials/footer') %>
