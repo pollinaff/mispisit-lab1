@@ -4,14 +4,11 @@
     <a class="btn btn-outline-secondary btn-sm" href="/appointments">К записям</a>
   </div>
 
-  <p class="text-secondary">Сообщения о событиях системы после действий пользователя. Каждое уведомление связано с конкретной записью в базе.</p>
-
   <div class="card border-0 shadow-sm">
     <div class="card-body p-4">
       <% if (items.length === 0) { %>
         <div class="empty-state text-center py-5 px-3">
-          <h2 class="h5 mb-2">Уведомлений пока нет</h2>
-          <p class="text-secondary mb-4">После создания записи на приём здесь появится сообщение с номером записи.</p>
+          <h2 class="h5 mb-4">Уведомлений пока нет</h2>
           <a class="btn btn-clinic" href="/appointments/new">Создать запись</a>
         </div>
       <% } else { %>
