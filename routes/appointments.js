@@ -2,16 +2,37 @@ const express = require("express");
 const appointments = require("../actions/appointments");
 const events = require("../actions/events");
 const doctors = require("../actions/doctors");
+const patients = require("../actions/patients");
 const { toCsv } = require("../actions/csv");
 
 const router = express.Router();
 
-router.get("/", async (_req, res, next) => {
+function todayIso() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+router.get("/", async (req, res, next) => {
   try {
-    const items = await appointments.readAll();
+    const filters = { date: req.query.date || "", q: req.query.q || "" };
+    const items = await appointments.readAll(filters);
     res.render("appointments/list", {
       title: "Список записей",
       items,
+      filters,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/day", async (req, res, next) => {
+  try {
+    const date = req.query.date || todayIso();
+    const doctorsOnDay = await appointments.readDay(date);
+    res.render("appointments/day", {
+      title: "Приём на день",
+      date,
+      doctorsOnDay,
     });
   } catch (err) {
     next(err);
@@ -20,7 +41,7 @@ router.get("/", async (_req, res, next) => {
 
 router.get("/export.csv", async (_req, res, next) => {
   try {
-    const items = await appointments.readAll();
+    const items = await appointments.readAll({});
     const body = toCsv(
       ["id", "patient_name", "doctor_name", "specialty", "date", "time", "status", "comment"],
       items.map((item) => [
@@ -44,10 +65,14 @@ router.get("/export.csv", async (_req, res, next) => {
 
 router.get("/new", async (_req, res, next) => {
   try {
-    const doctorList = await doctors.readAll();
+    const [doctorList, patientList] = await Promise.all([
+      doctors.readAll(),
+      patients.readAll(""),
+    ]);
     res.render("appointments/new", {
       title: "Новая запись на приём",
       doctors: doctorList,
+      patients: patientList,
       form: {
         patientName: "",
         doctorName: "",
@@ -56,6 +81,7 @@ router.get("/new", async (_req, res, next) => {
         time: "",
         comment: "",
         doctorId: "",
+        patientId: "",
       },
       error: null,
     });
@@ -74,7 +100,13 @@ router.post("/new", async (req, res, next) => {
       time: req.body.time || "",
       comment: req.body.comment || "",
       doctorId: req.body.doctorId || "",
+      patientId: req.body.patientId || "",
     };
+
+    if (form.patientId) {
+      const patient = await patients.getById(form.patientId);
+      if (patient) form.patientName = patient.fullName;
+    }
 
     if (form.doctorId) {
       const doctor = await doctors.getById(form.doctorId);
@@ -85,7 +117,7 @@ router.post("/new", async (req, res, next) => {
     }
 
     const missing = Object.entries(form)
-      .filter(([key]) => key !== "comment" && key !== "doctorId")
+      .filter(([key]) => key !== "comment" && key !== "doctorId" && key !== "patientId")
       .filter(([, value]) => !String(value).trim())
       .map(([key]) => key);
 
@@ -102,6 +134,32 @@ router.post("/new", async (req, res, next) => {
     const created = await appointments.create(form);
     await events.createForAppointment(created);
     return res.redirect(`/appointments/${created.id}`);
+  } catch (err) {
+    if (err.status === 400) {
+      return res.status(400).render("access-denied", {
+        title: "Отказ: время занято",
+        attemptedAction: "Создать запись на уже занятое время врача",
+        reason: err.message,
+        actor: "Регистратор",
+      });
+    }
+    return next(err);
+  }
+});
+
+router.post("/:id/cancel", async (req, res, next) => {
+  try {
+    const cancelled = await appointments.cancel(req.params.id);
+    if (!cancelled) {
+      return res.status(404).render("access-denied", {
+        title: "Отказ: запись не найдена",
+        attemptedAction: `Отменить запись №${req.params.id}`,
+        reason: "Запись с таким номером отсутствует в системе.",
+        actor: "Регистратор",
+      });
+    }
+    await events.createForCancel(cancelled);
+    return res.redirect(`/appointments/${cancelled.id}`);
   } catch (err) {
     return next(err);
   }
