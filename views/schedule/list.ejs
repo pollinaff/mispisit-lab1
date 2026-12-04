@@ -3,7 +3,6 @@
     <h1 class="h3 mb-0">Расписание врачей</h1>
     <a class="btn btn-outline-secondary btn-sm" href="/schedule/export.csv">Скачать CSV</a>
   </div>
-  <p class="text-secondary">Шаблон приёма: день недели и часы. Это не талон на конкретного пациента, а когда врач принимает. День в CSV можно писать как 1–7 или пн–вс.</p>
   <% if (notice) { %><div class="alert alert-success"><%= notice %></div><% } %>
   <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
 
@@ -79,7 +78,6 @@
       <div class="card border-0 shadow-sm">
         <div class="card-body p-4">
           <h2 class="h5">Загрузить CSV</h2>
-          <p class="text-secondary">Колонки: <code>doctor_name,weekday,time_from,time_to</code>. Врач уже должен быть в справочнике.</p>
           <form method="post" action="/schedule/import" enctype="multipart/form-data" class="d-flex flex-wrap gap-2">
             <input class="form-control" type="file" name="file" accept=".csv,text/csv" required />
             <button class="btn btn-outline-secondary" type="submit">Загрузить</button>
