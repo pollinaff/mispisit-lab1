@@ -16,6 +16,18 @@
       </button>
       <div class="collapse navbar-collapse" id="mainNav">
         <ul class="navbar-nav ms-auto gap-lg-1">
+          <li class="nav-item"><a class="nav-link <%= currentPath === '/help' ? 'active' : '' %>" href="/help">Помощь</a></li>
+          <% if (!user) { %>
+            <li class="nav-item"><a class="nav-link" href="/login">Войти</a></li>
+            <li class="nav-item"><a class="nav-link" href="/register">Регистрация</a></li>
+          <% } else if (user.role === 'patient') { %>
+            <li class="nav-item"><a class="nav-link <%= currentPath === '/cabinet' ? 'active' : '' %>" href="/cabinet">Мои записи</a></li>
+            <li class="nav-item"><a class="nav-link <%= currentPath.indexOf('/cabinet/book') === 0 ? 'active' : '' %>" href="/cabinet/book">Записаться</a></li>
+            <li class="nav-item"><span class="nav-link"><%= user.fullName %></span></li>
+            <li class="nav-item">
+              <form method="post" action="/logout" class="d-inline"><button class="btn btn-outline-secondary btn-sm mt-1" type="submit">Выйти</button></form>
+            </li>
+          <% } else { %>
           <li class="nav-item">
             <a class="nav-link <%= currentPath === '/' ? 'active' : '' %>" href="/">Главная</a>
           </li>
@@ -24,6 +36,12 @@
           </li>
           <li class="nav-item">
             <a class="nav-link <%= currentPath === '/appointments/new' ? 'active' : '' %>" href="/appointments/new">Новая запись</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link <%= currentPath.indexOf('/appointments/day') === 0 ? 'active' : '' %>" href="/appointments/day">Приём на день</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link <%= currentPath.indexOf('/patients') === 0 ? 'active' : '' %>" href="/patients">Пациенты</a>
           </li>
           <li class="nav-item">
             <a class="nav-link <%= currentPath.indexOf('/doctors') === 0 ? 'active' : '' %>" href="/doctors">Врачи</a>
@@ -35,8 +53,9 @@
             <a class="nav-link <%= currentPath === '/notifications' ? 'active' : '' %>" href="/notifications">Уведомления</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link <%= currentPath === '/access-denied' ? 'active' : '' %>" href="/access-denied">Пример отказа</a>
+            <form method="post" action="/logout" class="d-inline"><button class="btn btn-outline-secondary btn-sm mt-1" type="submit">Выйти</button></form>
           </li>
+          <% } %>
         </ul>
       </div>
     </div>
